@@ -1,0 +1,143 @@
+/* ============================================================
+   SlidingPanel - Base styles
+   Dependency-free. Uses CSS custom properties for theming.
+   ============================================================ */
+
+/* --- Custom properties (can be overridden by the host) ------ */
+
+:root {
+    --sliding-panel-bg: #1e1e2e;
+    --sliding-panel-border-color: rgba(255, 255, 255, 0.08);
+    --sliding-panel-shadow: 0 0 24px rgba(0, 0, 0, 0.4);
+    --sliding-panel-duration: 250ms;
+    --sliding-panel-z-index: 1000;
+
+    --sliding-panel-overlay-bg: rgba(0, 0, 0, 0.4);
+    --sliding-panel-overlay-z-index: 999;
+}
+
+/* --- Panel -------------------------------------------------- */
+
+.sliding-panel {
+    position: fixed;
+    z-index: var(--sliding-panel-z-index);
+    background: var(--sliding-panel-bg);
+    border-color: var(--sliding-panel-border-color);
+    transition: transform var(--sliding-panel-duration) ease;
+    overflow-y: auto;
+    box-sizing: border-box;
+    height: 100%;
+    width: clamp(18rem, 25vw, 26rem);
+    border-right: 1px solid var(--sliding-panel-border-color);
+    /*
+     * IMPORTANT: set initial visibility hidden to prevent FOUC
+     *
+     * Context before explaining the FOUC:
+     * -----------------------------------
+     * - .sliding-panel class must be present on HTML element for panel that
+     *   will slide (thus getting all the rules in this class)
+     * - js adds a direction attribute to that element in _init when user
+     *   instantiates a SlidingPanel object (e.g. adds data-direction='left' to the
+     *   panel element user specifies)
+     *
+     * The FOUC and why it occurs:
+     * ---------------------------
+     * The FOUC is caused by an initial transform animation:
+     * - since panel position is fixed by this rule but no left/right/top/bottom
+     *   coordinates are supplied, the panel initially renders in the viewport.
+     * - When JS adds the data-direction attribute in _init, the closed-state
+     *   transform from that rule is applied
+     *   (e.g., translateX(-100%) in .sliding-panel[data-direction='left'])
+     * - Because a CSS transition is active on transform,
+     *   this change animates — the user sees the panel slide closed on load.
+     *
+     * Why left/right/top/bottom coordinates cannot be supplied
+     * ------------------------------------------------------
+     * left/right/top/bottom coordinates cannot be supplied
+     * here because the base class is shared by all four directions.
+     * Any default anchor would be correct for only one direction and
+     * would misplace the other three. Positioning and closed-state
+     * transforms are therefore handled entirely within each
+     * [data-direction] rule.
+     *
+     * How visibility will get set
+     * ---------------------------
+     * - js will add .sliding-panel--initialized class after
+     *   initial transform completes (sets panel to visible)
+     */
+    visibility: hidden;
+}
+
+/**
+ * added via JS in _init after initial direction transform
+ * completes, to avoid FOUC (see long comment above)
+ */
+.sliding-panel--initialized {
+    visibility: visible;
+}
+
+/* --- Open state --------------------------------------------- */
+
+.sliding-panel--open {
+    transform: translate(0, 0);
+}
+
+/* --- Direction variants ------------------------------------- */
+
+.sliding-panel[data-direction='left'] {
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: clamp(18rem, 25vw, 26rem);
+    border-right: 1px solid var(--sliding-panel-border-color);
+    transform: translateX(-100%);
+}
+
+.sliding-panel[data-direction='right'] {
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: clamp(18rem, 25vw, 26rem);
+    border-left: 1px solid var(--sliding-panel-border-color);
+    transform: translateX(100%);
+}
+
+.sliding-panel[data-direction='top'] {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: clamp(12rem, 30vh, 20rem);
+    border-bottom: 1px solid var(--sliding-panel-border-color);
+    transform: translateY(-100%);
+}
+
+.sliding-panel[data-direction='bottom'] {
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: clamp(12rem, 30vh, 20rem);
+    border-top: 1px solid var(--sliding-panel-border-color);
+    transform: translateY(100%);
+}
+
+/* Open state resets transform for all directions */
+.sliding-panel--open[data-direction] {
+    transform: translate(0, 0);
+}
+
+/* --- Overlay ------------------------------------------------ */
+
+.sliding-panel-overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--sliding-panel-overlay-bg);
+    z-index: var(--sliding-panel-overlay-z-index);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--sliding-panel-duration) ease;
+}
+
+.sliding-panel-overlay--visible {
+    opacity: 1;
+    pointer-events: auto;
+}
