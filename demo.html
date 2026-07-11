@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SlidingPanel Demo</title>
+    <link rel="stylesheet" href="./src/sliding-panel.css" />
+    <style>
+        /* --- Minimal demo page styles (not part of the library) --- */
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+                Oxygen, Ubuntu, sans-serif;
+            background: #121220;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1.5rem;
+            background: #1a1a2e;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+            text-align: center;
+            margin: 0;
+            flex: 1;
+        }
+
+        main {
+            max-width: 48rem;
+            margin: 3rem auto;
+            padding: 0 1.5rem;
+            line-height: 1.6;
+        }
+
+        main.panel-open--left {
+            margin-left: clamp(18rem, 25vw, 26rem);
+        }
+
+        button {
+            padding: 0.5rem 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: #2a2a3e;
+            color: #e0e0e0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        button:hover { background: #3a3a4e; }
+
+        /* --- Panel content styles (the library doesn't care about these) --- */
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 1rem;
+            height: 3rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .panel-header h3 { margin: 0; font-size: 1rem; }
+        .panel-body { padding: 1rem; }
+        .close-btn {
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 1.4rem;
+            cursor: pointer;
+            padding: 0 0.25rem;
+        }
+        .close-btn:hover { color: #fff; }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================================= -->
+    <!-- Header with toggle buttons                                -->
+    <!-- ========================================================= -->
+    <header>
+        <button id="toggle-left" aria-label="Open left panel">☰ Left</button>
+        <h1>SlidingPanel Demo</h1>
+        <button id="toggle-right" aria-label="Open right panel">☰ Right</button>
+    </header>
+
+    <main class="panel-open--left">
+        <p>
+            This page demonstrates the <strong>SlidingPanel</strong> library.
+            Use the header buttons or the controls below to open panels from all four edges.
+        </p>
+        <p>
+            Click outside a panel or use its close button to dismiss it.
+        </p>
+        <p>
+            Notes:
+        <ul>
+            <li>Bottom panel requires clicking its close button, or its toggle button.</li>
+            <li>Left panel open by default; close it to see its toggle button in the header.</li>
+        </ul>
+        <button id="open-top-btn">Open Top Panel (programmatic)</button>
+        <button id="open-bottom-btn">Open Bottom Panel (programmatic)</button>
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- Left panel (starts open)                                  -->
+    <!-- ========================================================= -->
+    <div id="left-panel" class="sliding-panel sliding-panel--open" aria-hidden="true">
+        <div class="panel-header">
+            <h3>Left Panel <span style="font-weight: normal; font-size: 0.8rem; opacity: 0.6;">(starts open)</span></h3>
+            <button class="close-btn" id="left-close" aria-label="Close panel">&times;</button>
+        </div>
+        <div class="panel-body">
+            <p>This panel slides in from the <strong>left</strong>.</p>
+            <p>It is opened by default on page load by adding <code>sliding-panel--open</code> css class.</p>
+            <p>Close it by clicking anywhere outside the panel, or the close button inside the panel.</p>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- Right panel (with overlay)                                -->
+    <!-- ========================================================= -->
+    <div id="right-panel" class="sliding-panel" aria-hidden="true">
+        <div class="panel-header">
+            <h3>Right Panel</h3>
+            <button class="close-btn" id="right-close" aria-label="Close panel">&times;</button>
+        </div>
+        <div class="panel-body">
+            <p>This panel slides in from the <strong>right</strong>.</p>
+            <p>It has an <strong>overlay</strong> behind it.</p>
+            <p>Close it by clicking anywhere outside the panel, or the close button inside the panel.</p>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- Top panel (programmatic open only)                        -->
+    <!-- ========================================================= -->
+    <div id="top-panel" class="sliding-panel" aria-hidden="true">
+        <div class="panel-header">
+            <h3>Top Panel</h3>
+            <button class="close-btn" id="top-close" aria-label="Close panel">&times;</button>
+        </div>
+        <div class="panel-body">
+            <p>This panel slides from the <strong>top</strong>.</p>
+            <p>It does <strong>not</strong> bind internally to a specific element. It is opened programmatically by calling its <code>toggle()</code> method from a custom event listener.</p>
+            <p>Close it by clicking anywhere outside the panel, or the close button inside the panel.</p>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- Bottom panel (programmatic open, outside click wont close)-->
+    <!-- ========================================================= -->
+    <div id="bottom-panel" class="sliding-panel" aria-hidden="true">
+        <div class="panel-header">
+            <h3>Bottom Panel</h3>
+            <button class="close-btn" id="bottom-close" aria-label="Close panel">&times;</button>
+        </div>
+        <div class="panel-body">
+            <p>This panel slides from the <strong>bottom</strong>.</p>
+            <p>It does <strong>not</strong> bind internally to a specific element. It is opened programmatically by calling its <code>toggle()</code> method from a custom event listener.</p>
+            <p>Clicking outside the panel will <strong>not</strong> close it. You must click the close button or its toggle.</p>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- Library + demo instantiation                              -->
+    <!-- ========================================================= -->
+    <script src="./src/SlidingPanel.js"></script>
+    <script>
+        const mainEl = document.querySelector('main');
+        
+        // Left panel – standard configuration
+        const leftPanel = new SlidingPanel({
+            panelSelector: '#left-panel',
+            toggleSelector: '#toggle-left',
+            closeSelector: '#left-close',
+            direction: 'left',
+            onOpen: () => {
+                console.log('Left panel opened');
+                mainEl.classList.add('panel-open--left');
+            },
+            onClose: () => {
+                console.log('Left panel closed');
+                mainEl.classList.remove('panel-open--left');
+            }
+        });
+
+        // Right panel – with overlay
+        const rightPanel = new SlidingPanel({
+            panelSelector: '#right-panel',
+            toggleSelector: '#toggle-right',
+            closeSelector: '#right-close',
+            direction: 'right',
+            overlay: true,
+            onOpen: () => console.log('Right panel opened'),
+            onClose: () => console.log('Right panel closed')
+        });
+
+        // Top panel – no toggle, opened programmatically
+        const topPanel = new SlidingPanel({
+            panelSelector: '#top-panel',
+            closeSelector: '#top-close',
+            direction: 'top'
+        });
+
+        // Button panel – no toggle, opened programmatically
+        const bottomPanel = new SlidingPanel({
+            panelSelector: '#bottom-panel',
+            closeSelector: '#bottom-close',
+            closeOnOutsideClick: false,
+            direction: 'bottom'
+        });
+
+        document.getElementById('open-bottom-btn').addEventListener('click', () => {
+            bottomPanel.toggle();
+        });
+
+        document.getElementById('open-top-btn').addEventListener('click', () => {
+            topPanel.toggle();
+        });
+    </script>
+
+</body>
+</html>
