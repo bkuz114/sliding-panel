@@ -2,9 +2,11 @@
 
 A dependency-free, vanilla JavaScript sliding panel library supporting four directions (left, right, top, bottom). No frameworks, no build step — just include the files and go.
 
+▶ [Live demo](https://bkuz114.github.io/sliding-panel/demo.html)
+
 ## Demo
 
-Open `demo.html` in any browser to see all four panel directions in action, including overlay, programmatic toggle, and default-open behavior.
+Open [demo.html](https://bkuz114.github.io/sliding-panel/demo.html) in any browser to see all four panel directions in action, including overlay, programmatic toggle, and default-open behavior.
 
 ## Installation
 
